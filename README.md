@@ -37,3 +37,40 @@ Finally, when syllable quantities are known for a given lemma, Collatinus can sc
 ## Licence
 
 Collatinus is developed and maintained by Yves Ouvrard and Philippe Verkerk. It is made available under the [GNU GPL v3](http://www.gnu.org/licenses/gpl.html) licence.
+
+## Fork additions: scanner lookup CLI
+
+This fork (`bnagy/collatinus`, branch `Daemon`) adds a small command-line client for callers that need Collatinus's lexical and prosodic lookups without the GUI or the TCP daemon. The original application is unchanged apart from removing the unused `xmlpatterns` module from `collatinus.pro`, which lets the project build with a Qt 5 installation that does not ship that module.
+
+The added files are:
+
+- `src/lookup_main.cpp`: reads words from its arguments or from stdin, one per line, and writes one compact JSON object per word. Unless `--scansions-only` is given, each object also contains the analyses (`form`, `lemma`, `lemma_key`, `pos`, `morpho`, `tag`, `frequency`).
+- `collatinus-lookup.pro`: standalone qmake project that links only Qt 5 Core and produces `bin/collatinus-lookup`.
+- `src/scandeur.h` and `src/scandeur.cpp`: a public `Scandeur::lookup()` wrapper around `formeq()` that also reports whether the word was found.
+
+`--stream` keeps the lookup process alive: it reads one word per line from stdin and writes and flushes one JSON line per answer, which is suitable for use over a pipe from another program. `--data DIR` overrides the data directory; by default the executable looks in `data/` beside itself (`bin/data/`).
+
+### Build on macOS
+
+Verified on macOS 26.6.2 (arm64) with Qt 5.15.19 installed through MacPorts (`qt5-qtbase`) and Apple clang 21.0.0.
+
+```sh
+xcode-select --install          # if the command-line tools are not installed
+sudo port install qt5-qtbase
+git clone https://github.com/bnagy/collatinus.git
+cd collatinus
+git checkout Daemon
+/opt/local/libexec/qt5/bin/qmake collatinus-lookup.pro -o Makefile.lookup
+make -f Makefile.lookup -j"$(sysctl -n hw.ncpu)"
+```
+
+If Qt 5 is installed elsewhere, use that installation's `qmake` in place of `/opt/local/libexec/qt5/bin/qmake`. The build writes `bin/collatinus-lookup`; `Makefile.lookup`, `obj-lookup/`, `moc-lookup/` and the binary are ignored by git.
+
+```sh
+printf 'tempus\n' | ./bin/collatinus-lookup --scansions-only
+# {"found":true,"scansions":["tēmpŭs"],"word":"tempus"}
+
+printf 'capaciores\nlyaeo\n' | ./bin/collatinus-lookup --stream --scansions-only
+```
+
+All modifications in this fork remain under the GNU GPL v3, like the rest of Collatinus.

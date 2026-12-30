@@ -1,6 +1,9 @@
 bin/collatinus
 bin/collatinusd
+bin/collatinus-lookup
 bin/dicos
+obj-lookup/
+moc-lookup/
 C*.app
 .*
 

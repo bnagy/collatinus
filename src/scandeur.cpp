@@ -381,6 +381,15 @@ QStringList Scandeur::cherchePieds(int nbr, QString ligne, int i, bool pentam)
  * 2, 6, 10 et 14 comme brève (sauf pour illius avec les valeurs 10 et 14),
  * 3, 7, 11 et 15 ne place pas l'accent car la pénultième est ambiguë.
  */
+QStringList Scandeur::lookup(QString form, bool *found)
+{
+    bool missing = false;
+    const QStringList forms = formeq(form, &missing, true, 0);
+    if (found != nullptr)
+        *found = !missing;
+    return forms;
+}
+
 QStringList Scandeur::formeq(QString forme, bool *nonTrouve, bool debPhr,
                            int accent)
 {

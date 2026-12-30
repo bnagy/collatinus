@@ -19,7 +19,6 @@ CONFIG += release_binary
 
 QT += core
 QT -= gui
-QT          += xmlpatterns
 QT += network
 
 # Input

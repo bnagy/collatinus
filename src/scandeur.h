@@ -34,6 +34,8 @@ public:
     // Pour scander, un texte.
     QString parPos(QString f);
     QString scandeTxt(QString texte, int accent = 0, bool stats = false, bool majAut = false);
+    // Formes scandées d'un mot, pour le client de consultation lexicale.
+    QStringList lookup(QString form, bool *found);
 
 private:
     LemCore * _lemCore;
